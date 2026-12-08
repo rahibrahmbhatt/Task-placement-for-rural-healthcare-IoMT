@@ -1,0 +1,708 @@
+{
+  "seed": 42,
+  "edge_nodes": 3,
+  "fog_nodes": 3,
+  "cloud_nodes": 1,
+  "sensors_per_edge": 2,
+  "roles": [
+    "doctor",
+    "nurse_health_worker",
+    "patient",
+    "receptionist"
+  ],
+  "units": {
+    "work_unit": "1 work unit = the compute a reference Edge node (speed 1.0) completes in 1 second",
+    "execution_time_s": "work_units / speed_work_units_per_s of the node",
+    "speed_source": "PLACEHOLDER until replaced by the Hedgi device profiles: set Edge = 1.0 and Fog/Cloud = their speed ratio to the Edge device (device MIPS divided by Edge MIPS)",
+    "size_kb": "payload size in kilobytes; transfer time = size_kb / link bandwidth (added in Phase 3/4)"
+  },
+  "speed_work_units_per_s": {
+    "edge": 1.0,
+    "fog": 4.0,
+    "cloud": 20.0
+  },
+  "link_delay_s": {
+    "sensor_edge": [
+      0.01,
+      0.03
+    ],
+    "edge_fog": [
+      0.02,
+      0.06
+    ],
+    "fog_cloud": [
+      0.1,
+      0.3
+    ]
+  },
+  "fake_task": {
+    "task_id": "T0001",
+    "sensor": "S1",
+    "role": "nurse_health_worker",
+    "urgency": "U2",
+    "privacy": "P2",
+    "size_kb": 50,
+    "work_units_edge": 0.5,
+    "work_units_fog": 2.0,
+    "work_units_cloud": 4.0
+  },
+  "phase2": {
+    "data_dir": "data",
+    "max_patients": 53,
+    "expected_recordings": 53,
+    "window_s": 30,
+    "score_name": "partial NEWS2-derived score (SpO2, heart rate, respiration rate only: 3 of the 7 NEWS2 parameters)",
+    "validity": {
+      "hr": [
+        20,
+        250
+      ],
+      "rr": [
+        2,
+        60
+      ],
+      "spo2": [
+        50,
+        100
+      ],
+      "min_valid_fraction": 0.5
+    },
+    "patient_split": {
+      "train": 0.6,
+      "val": 0.2,
+      "test": 0.2,
+      "main_seed": 0,
+      "report_seeds": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "method": "stratified by U1: patients with U1 windows are dealt to the split with the least U1 so far"
+    },
+    "workload": {
+      "hours": 48,
+      "n_sim_patients": 40,
+      "base_rate_per_patient_per_hour": 60,
+      "hour_of_day_multiplier": [
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        1.0,
+        1.0,
+        1.5,
+        1.5,
+        1.5,
+        1.5,
+        1.5,
+        1.5,
+        1.5,
+        1.5,
+        1.5,
+        1.5,
+        1.5,
+        1.5,
+        1.0,
+        1.0,
+        0.6,
+        0.6
+      ],
+      "levels": {
+        "low": 0.5,
+        "medium": 1.0,
+        "high": 2.0
+      },
+      "default_level": "medium",
+      "aggregate_share": 0.15,
+      "auto_calibrate": true,
+      "target_high_day_utilisation": 0.9,
+      "write_full_traces": false,
+      "preview_rows": 3000
+    },
+    "deadline_s": {
+      "U1": 5,
+      "U2": 30,
+      "U3": 120
+    },
+    "urgency_to_type": {
+      "U1": "alert_check",
+      "U2": "vitals_analysis",
+      "U3": "trend_analysis"
+    },
+    "task_types": {
+      "alert_check": {
+        "size_kb": 2,
+        "work_units": 0.2
+      },
+      "vitals_analysis": {
+        "size_kb": 20,
+        "work_units": 1.0
+      },
+      "trend_analysis": {
+        "size_kb": 200,
+        "work_units": 6.0
+      },
+      "aggregate_stats": {
+        "size_kb": 1,
+        "work_units": 0.3,
+        "note": "village-level statistics, not tied to one patient window; urgency U3; always P3"
+      }
+    },
+    "size_work_jitter": 0.2,
+    "urgency_rule": {
+      "u1_if_any_param_score": 3,
+      "u1_aggregate_min": 5,
+      "u2_aggregate_min": 1
+    },
+    "bands": {
+      "spo2": [
+        [
+          0,
+          92,
+          3
+        ],
+        [
+          92,
+          94,
+          2
+        ],
+        [
+          94,
+          96,
+          1
+        ],
+        [
+          96,
+          1000,
+          0
+        ]
+      ],
+      "hr": [
+        [
+          0,
+          41,
+          3
+        ],
+        [
+          41,
+          51,
+          1
+        ],
+        [
+          51,
+          91,
+          0
+        ],
+        [
+          91,
+          111,
+          1
+        ],
+        [
+          111,
+          131,
+          2
+        ],
+        [
+          131,
+          1000,
+          3
+        ]
+      ],
+      "rr": [
+        [
+          0,
+          9,
+          3
+        ],
+        [
+          9,
+          12,
+          1
+        ],
+        [
+          12,
+          21,
+          0
+        ],
+        [
+          21,
+          25,
+          2
+        ],
+        [
+          25,
+          1000,
+          3
+        ]
+      ]
+    },
+    "citations": {
+      "bands": "Royal College of Physicians. National Early Warning Score (NEWS) 2: Standardising the assessment of acute-illness severity in the NHS. London: RCP, 2017. SpO2 Scale 1, heart rate and respiration rate bands. VERIFY each band against the chart.",
+      "urgency_rule": "Trigger levels (any single parameter scoring 3; aggregate 1-4 low, 5 or more urgent) follow the NEWS2 clinical response thresholds (RCP, 2017). Mapping them to U1/U2/U3 is our assumption.",
+      "validity_ranges": "assumption: physiologically plausible ranges used to reject sensor dropouts",
+      "dataset": "BIDMC PPG and Respiration Dataset v1.0.0, PhysioNet, ODC-By 1.0. Pimentel et al., IEEE Trans. Biomed. Eng. 64(8):1914-1923, 2016.",
+      "workload_calibration": "assumption: base arrival rate is solved so that at the high level, during an outage, the 6 local nodes run at target_high_day_utilisation (daytime, 08:00-20:00)"
+    },
+    "param_source": {
+      "hr_rr_spo2_values": "dataset",
+      "bands": "published (NEWS2, RCP 2017)",
+      "urgency_rule_thresholds": "published trigger levels; U1/U2/U3 mapping is an assumption",
+      "validity": "assumption",
+      "window_s": "assumption",
+      "patient_split": "assumption (stratified by U1)",
+      "workload (hours, n_sim_patients, rates, hour_of_day_multiplier, levels)": "assumption (base rate auto-calibrated to the target utilisation)",
+      "deadline_s": "assumption",
+      "task_types (size_kb, work_units), jitter": "assumption",
+      "speed_work_units_per_s": "assumption until Hedgi device profiles are entered",
+      "privacy_by_type": "assumption, no published source (alert_check 60% P1 / 40% P2, so 60% of U1 tasks are P1; tested by the u1_link variants with every U1 task P2)",
+      "aggregate_share": "assumption"
+    },
+    "privacy_by_type": {
+      "alert_check": {
+        "P1": 0.6,
+        "P2": 0.4
+      },
+      "vitals_analysis": {
+        "P1": 0.5,
+        "P2": 0.5
+      },
+      "trend_analysis": {
+        "P1": 0.3,
+        "P2": 0.7
+      },
+      "aggregate_stats": {
+        "P3": 1.0
+      }
+    }
+  },
+  "speeds_status": "PLACEHOLDER - replace speed_work_units_per_s with ratios from the Hedgi device profiles, then re-run (the arrival rate recalibrates automatically)",
+  "phase3": {
+    "split": "train",
+    "start_hour": 8,
+    "hours": 4,
+    "scenarios": [
+      {
+        "name": "normal_medium",
+        "level": "medium",
+        "start_hour": 8,
+        "hours": 4,
+        "down": []
+      },
+      {
+        "name": "outage_high",
+        "level": "high",
+        "start_hour": 8,
+        "hours": 4,
+        "down": [
+          [
+            3600,
+            10800
+          ]
+        ]
+      },
+      {
+        "name": "stress_outage",
+        "level": "stress",
+        "start_hour": 8,
+        "hours": 2,
+        "down": [
+          [
+            0,
+            7200
+          ]
+        ]
+      }
+    ],
+    "trace_scenario": "stress_outage",
+    "trace_tasks": 300,
+    "auth_time_s": 0.002,
+    "auth_fail_share": 0.005,
+    "requester_mix": {
+      "device": 0.85,
+      "doctor": 0.04,
+      "nurse_health_worker": 0.06,
+      "patient": 0.03,
+      "receptionist": 0.02
+    },
+    "access_rules": {
+      "version": "v1",
+      "roles": {
+        "device": [
+          "alert_check",
+          "vitals_analysis",
+          "trend_analysis",
+          "aggregate_stats"
+        ],
+        "doctor": [
+          "alert_check",
+          "vitals_analysis",
+          "trend_analysis",
+          "aggregate_stats"
+        ],
+        "nurse_health_worker": [
+          "alert_check",
+          "vitals_analysis",
+          "trend_analysis"
+        ],
+        "patient": [
+          "vitals_analysis"
+        ],
+        "receptionist": [
+          "aggregate_stats"
+        ]
+      }
+    },
+    "bandwidth_kb_per_s": {
+      "sensor_edge": 1000,
+      "edge_fog": 1000,
+      "fog_cloud": 250
+    },
+    "privacy_allowed_tiers": {
+      "P1": [
+        "edge",
+        "fog"
+      ],
+      "P2": [
+        "edge",
+        "fog",
+        "cloud"
+      ],
+      "P3": [
+        "edge",
+        "fog",
+        "cloud"
+      ]
+    },
+    "required_on_time_prob": {
+      "U1": 0.9,
+      "U2": 0.8,
+      "U3": 0.5
+    },
+    "trust": {
+      "init": 1.0,
+      "alpha": 0.1,
+      "threshold": 0.6,
+      "drift_tau_s": 600,
+      "drift_to": 1.0
+    },
+    "rod": {
+      "kappa": 0.25,
+      "sigma_min_s": 0.05
+    },
+    "score_weights": {
+      "trust": 0.3,
+      "speed": 0.2,
+      "load": 0.2,
+      "deadline": 0.3
+    },
+    "retry_s": 30,
+    "max_wait_s": 600,
+    "demo_trust": {
+      "compromised": [
+        "Fog1"
+      ],
+      "p_wrong": 0.6
+    },
+    "param_source": {
+      "task_stream": "Phase 2 workload (real BIDMC windows, assumed arrivals)",
+      "access_rules_and_requester_mix": "assumption",
+      "auth_time_s, auth_fail_share": "assumption",
+      "bandwidth_kb_per_s": "assumption",
+      "privacy_allowed_tiers": "design rule: P1 never to the Cloud; P2/P3 assumption",
+      "required_on_time_prob": "U1 = 0.90 from the design; U2, U3 assumption",
+      "trust (EWMA init, alpha, threshold)": "assumption: nodes start at full trust (benefit of the doubt), so no node gets a head start",
+      "rod (kappa, sigma_min_s)": "assumption",
+      "score_weights": "assumption",
+      "retry_s, max_wait_s": "assumption",
+      "extra_levels (stress)": "assumption: workload multiplier above the calibrated high level, to push the local nodes past full load",
+      "fallback_urgencies": "assumption: urgent tasks (U1, U2) fall back to the best node that passes the hard rules",
+      "baselines (nearest, fastest)": "simple placement methods, same workload, same privacy rules",
+      "trust.drift_tau_s, trust.drift_to": "assumption: a node with no recent observations drifts toward full trust (benefit of the doubt), so being unused is not penalised and a penalised node is re-tested after a while"
+    },
+    "extra_levels": {
+      "stress": 2.3
+    },
+    "policies": [
+      "proposed",
+      "nearest",
+      "fastest"
+    ],
+    "trace_from_s": 1800,
+    "fallback_urgencies": [
+      "U1",
+      "U2"
+    ],
+    "write_baseline_logs": false
+  },
+  "phase4": {
+    "run": {
+      "start_hour": 0,
+      "level": "medium",
+      "warmup_days": 1,
+      "days": 3
+    },
+    "link": {
+      "uptimes": [
+        0.95,
+        0.8,
+        0.6
+      ],
+      "step_s": 60,
+      "mean_down_s": 1800,
+      "tod_factor": [
+        0.6,
+        0.6,
+        0.6,
+        0.6,
+        0.6,
+        0.6,
+        0.8,
+        0.8,
+        0.8,
+        0.8,
+        0.8,
+        0.8,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.9,
+        1.9,
+        1.9,
+        1.9,
+        1.9,
+        1.9
+      ]
+    },
+    "link_prior": {
+      "drops": 1,
+      "up_s": 7200
+    },
+    "solar": {
+      "sunrise_h": 6,
+      "sunset_h": 18,
+      "eta": 0.85
+    },
+    "power": {
+      "edge": {
+        "capacity_wh": 40,
+        "p_idle_w": 1.0,
+        "p_busy_w": 4.0,
+        "panel_w": 15,
+        "init_frac": 0.6
+      },
+      "fog": {
+        "capacity_wh": 150,
+        "p_idle_w": 8.0,
+        "p_busy_w": 28.0,
+        "panel_w": 65,
+        "init_frac": 0.6
+      },
+      "restart_frac": 0.1,
+      "reserve_frac": 0.05,
+      "battery_low_frac": 0.08,
+      "sigma_frac": 0.05,
+      "sigma_floor_wh": 0.5
+    },
+    "monitor_s": 30,
+    "sample_s": 300,
+    "trust_rule": {
+      "gamma": 2.0,
+      "hard_for": [
+        "P1",
+        "U1"
+      ]
+    },
+    "score_weights": {
+      "speed": 0.2,
+      "load": 0.2,
+      "deadline": 0.3,
+      "battery": 0.03
+    },
+    "param_source": {
+      "link (uptimes, step_s, mean_down_s, tod_factor)": "uptimes from the experiment design; outage length and time-of-day pattern are assumptions (to be checked against one or two published sources)",
+      "solar (sunrise, sunset, eta)": "assumption: sine-shaped daily curve",
+      "power (capacity, idle/busy watts, panel, init, thresholds)": "assumption",
+      "monitor_s, sample_s": "assumption: simulation resolution for battery, failure and migration checks",
+      "trust_rule.gamma": "assumption: to be tuned on validation seeds",
+      "score_weights": "assumption: to be tuned on validation seeds (a large battery weight pushes tasks onto the slower Edge nodes, so it is kept small)",
+      "exec_noise_sigma": "assumption: actual run time = estimated run time x lognormal noise (mean 1); the scheduler only knows the estimate",
+      "device_profiles": "to be filled from the Hedgi paper: device MIPS for Edge, Fog and Cloud; speeds become MIPS divided by the Edge MIPS",
+      "seed_sets": "pilot seeds are for checking only; train, validation and test seeds are disjoint"
+    },
+    "exec_noise_sigma": 0.3,
+    "seed_sets": {
+      "pilot": [
+        1,
+        2,
+        3
+      ],
+      "train": [
+        101,
+        102,
+        103,
+        104,
+        105
+      ],
+      "val": [
+        201,
+        202,
+        203,
+        204,
+        205
+      ],
+      "test": [
+        301,
+        302,
+        303,
+        304,
+        305,
+        306,
+        307,
+        308,
+        309,
+        310
+      ]
+    },
+    "seed_set": "pilot",
+    "grid": {
+      "cells": [
+        [
+          "medium",
+          0.95
+        ],
+        [
+          "medium",
+          0.8
+        ],
+        [
+          "medium",
+          0.6
+        ],
+        [
+          "high",
+          0.6
+        ],
+        [
+          "stress",
+          0.6
+        ]
+      ],
+      "policies": [
+        "proposed",
+        "abl_det_rod",
+        "abl_no_battery",
+        "abl_no_migration",
+        "v1_design",
+        "round_robin"
+      ],
+      "workers": 0
+    },
+    "device_profiles": {
+      "source": "",
+      "edge": {
+        "device": "",
+        "mips": null
+      },
+      "fog": {
+        "device": "",
+        "mips": null
+      },
+      "cloud": {
+        "device": "",
+        "mips": null
+      }
+    }
+  },
+  "phase5": {
+    "note": "Checks asked for after the pilot: (a)/(b) for C1, priority queues, 20 paired seeds, speed-ratio sweep, migration labels, latency-greedy and v1.0 baselines.",
+    "seeds": [401, 402, 403, 404, 405, 406, 407, 408, 409, 410, 411, 412, 413, 414, 415, 416, 417, 418, 419, 420],
+    "run": {"warmup_days": 0.5, "days": 1},
+    "workers": 15,
+    "experiments": {
+      "main": {
+        "cells": [["medium", 0.95], ["medium", 0.8], ["medium", 0.6], ["high", 0.6], ["stress", 0.6]],
+        "policies": ["proposed", "abl_det_rod", "abl_no_link", "abl_no_battery", "abl_no_migration", "latency_greedy", "v1_design", "round_robin"],
+        "queues": ["fcfs", "priority"],
+        "fcfs_only": ["round_robin"],
+        "limit_policies": {"stress": ["proposed", "abl_det_rod", "latency_greedy", "v1_design"]},
+        "variants": {"base": {}}
+      },
+      "u1_link": {
+        "cells": [["high", 0.6]],
+        "policies": ["proposed", "abl_no_link", "abl_det_rod"],
+        "queues": ["fcfs"],
+        "variants": {
+          "u1_all_P2": {"alert_check_privacy": {"P2": 1.0}},
+          "u1_all_P2_short_outages": {"alert_check_privacy": {"P2": 1.0}, "mean_down_s": 300}
+        }
+      },
+      "speed_sweep": {
+        "cells": [["medium", 0.6], ["high", 0.6]],
+        "policies": ["proposed", "abl_det_rod", "latency_greedy", "v1_design"],
+        "queues": ["fcfs", "priority"],
+        "variants": {
+          "speeds_1_1.5_3": {"speeds": [1.0, 1.5, 3.0]},
+          "speeds_1_2_10": {"speeds": [1.0, 2.0, 10.0]},
+          "speeds_1_8_40": {"speeds": [1.0, 8.0, 40.0]}
+        }
+      }
+    },
+    "param_source": {
+      "seeds": "new seed set, disjoint from the pilot, train, validation and test seeds; the test seeds stay unused until the config is frozen",
+      "run": "12-hour warm-up (00:00-12:00, so batteries reach a realistic state) + 1 measured day (12:00-12:00) per run; shorter than the pilot's 1 + 3 days so that 20 seeds fit in the time",
+      "queues": "fcfs = first come, first served (pilot); priority = non-preemptive, U1 before U2 before U3, equal priority in order of arrival",
+      "u1_link variants": "stress test, not a realistic mix: every U1 (alert_check) task is P2, so all U1 tasks may use the Cloud; the second variant also makes outages short (mean 5 min) and therefore frequent at the same uptime",
+      "speed_sweep": "Edge : Fog : Cloud speed ratios around the placeholder 1 : 4 : 20 (which is run in 'main'); the arrival rate recalibrates to the local capacity in every case"
+    }
+  },
+  "phase6": {
+    "attacks": {
+      "wrong": {"p_bad": 0.5},
+      "drop": {"p_bad": 0.5},
+      "onoff": {"p_bad": 0.9, "period_s": 3600, "on_s": 900}
+    },
+    "p_detect_wrong": 0.8,
+    "benign_fault_rate": 0.01,
+    "n_compromised_cycle": [0, 1, 2],
+    "seeds": [401, 402, 403, 404, 405, 406, 407, 408, 409, 410, 411, 412, 413, 414, 415, 416, 417, 418, 419, 420],
+    "run": {"warmup_days": 0.5, "days": 1},
+    "workers": 15,
+    "c2": {
+      "cells": [["medium", 0.8], ["high", 0.6]],
+      "extra_cells": [["medium", 0.6]],
+      "attacks": ["wrong", "drop", "onoff"],
+      "policies": ["proposed_rf", "proposed", "proposed_no_trust", "abl_hard_trust", "v1_design", "latency_greedy"],
+      "queue": "priority"
+    },
+    "rf": {
+      "model_file": "data/phase6/rf_model.json",
+      "train_seeds": [101, 102, 103, 104, 105],
+      "val_seeds": [201, 202, 203, 204, 205],
+      "n_compromised_train": [1, 2],
+      "data_policies": ["proposed", "proposed_no_trust"],
+      "collect_every_ticks": 4,
+      "max_rows_per_class": 30000,
+      "n_trees": 60,
+      "max_depth": 10,
+      "min_leaf": 5,
+      "seed": 1
+    },
+    "param_source": {
+      "attacks": "assumption: wrong results and drops on half of a compromised node's tasks; on-off = 15 minutes of wrong results (90% of tasks) in every hour, at a random phase per node; the attack starts with the measured day",
+      "p_detect_wrong": "assumption: a plausibility check on the returned result catches 80% of wrong results; the rest are silent",
+      "benign_fault_rate": "assumption: 1% of results on every local node are lost to ordinary glitches (no attack), so trust has to separate attacks from normal faults",
+      "n_compromised_cycle": "0, 1 or 2 of the 6 local nodes per seed, in turn over the seeds (7, 7 and 6 seeds); the Cloud is never compromised",
+      "seeds": "the same 20 seeds as the post-pilot checks; the RF is trained on seeds 101-105 and checked on 201-205, so it never sees these seeds",
+      "rf": "Random Forest on 9 behaviour features per node, all rates (see rf_trust.FEATURES; no load or node-type features), trained on runs of the proposed method with EWMA trust and with trust switched off; label = 1 for a compromised node once it has shown a bad result, 0 for an honest node (a compromised node that has not misbehaved yet is left out); trust = 1 - P(compromised)",
+      "trust threshold and EWMA": "unchanged from Phase 3 (threshold 0.6, alpha 0.1, drift back to 1 with tau 600 s)"
+    }
+  }
+}
